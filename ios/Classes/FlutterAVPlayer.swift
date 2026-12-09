@@ -76,13 +76,15 @@ class FlutterAVPlayer: NSObject, FlutterPlatformView {
         _flutterAVPlayerViewController.removeFromParent()
     }
 
+    // The window that hosts Flutter, not whichever window is key: an alert
+    // or no key window at all (cold start) would leave rotations unseen.
     private func rootViewController() -> UIViewController? {
-        let window = UIApplication.shared.connectedScenes
+        let windows = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
-            .first { $0.isKeyWindow }
-        return window?.rootViewController
+        return windows.first { $0.rootViewController is FlutterViewController }?.rootViewController
             ?? (UIApplication.shared.delegate as? FlutterAppDelegate)?.window?.rootViewController
+            ?? windows.first { $0.isKeyWindow }?.rootViewController
     }
 
 }
