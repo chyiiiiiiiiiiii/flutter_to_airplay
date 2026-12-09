@@ -61,7 +61,28 @@ class FlutterAVPlayer: NSObject, FlutterPlatformView {
     }
 
     func view() -> UIView {
+        // AVKit only shows its top controls (full screen, AirPlay, volume)
+        // for a controller that sits in the view-controller tree; a bare
+        // view loses them on the first layout change, such as a rotation.
+        if _flutterAVPlayerViewController.parent == nil, let root = rootViewController() {
+            root.addChild(_flutterAVPlayerViewController)
+            _flutterAVPlayerViewController.didMove(toParent: root)
+        }
         return _flutterAVPlayerViewController.view;
+    }
+
+    deinit {
+        _flutterAVPlayerViewController.willMove(toParent: nil)
+        _flutterAVPlayerViewController.removeFromParent()
+    }
+
+    private func rootViewController() -> UIViewController? {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+        return window?.rootViewController
+            ?? (UIApplication.shared.delegate as? FlutterAppDelegate)?.window?.rootViewController
     }
 
 }
