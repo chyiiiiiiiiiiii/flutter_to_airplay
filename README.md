@@ -47,6 +47,21 @@ child: FlutterAVPlayerView(
             ),
 ```
 
+**To follow playback (first frame, buffering, completion, errors, video size):**
+
+```
+FlutterAVPlayerView(
+  urlString: url,
+  onPlaybackEvent: (event) => switch (event) {
+    AVPlayerFirstFrame() => print('first frame'),
+    AVPlayerBuffering(:final isBuffering) => print('buffering $isBuffering'),
+    AVPlayerCompleted() => print('completed'),
+    AVPlayerError(:final errorType) => print('error $errorType'),
+    AVPlayerVideoSize(:final width, :final height) => print('$width x $height'),
+  },
+),
+```
+
 ## Screenshots
 
 Video iPhone | Airplay iPhone | Video iPad | Airplay iPad

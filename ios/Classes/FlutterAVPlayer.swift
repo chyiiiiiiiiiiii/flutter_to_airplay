@@ -16,6 +16,7 @@ class FlutterAVPlayer: NSObject, FlutterPlatformView {
 
     private var looper : AVPlayerLooper?
     private var playerItem: AVPlayerItem?
+    private var playbackEvents: PlaybackEventReporter?
 
     init(frame:CGRect,
           viewIdentifier: CLongLong,
@@ -58,6 +59,17 @@ class FlutterAVPlayer: NSObject, FlutterPlatformView {
 
             _flutterAVPlayerViewController.player?.play()
         }
+
+        if arguments["reportPlaybackEvents"] as? Bool ?? false,
+           let player = _flutterAVPlayerViewController.player {
+            playbackEvents = PlaybackEventReporter(
+                player: player,
+                playerViewController: _flutterAVPlayerViewController,
+                reportsCompletion: !autoLoop,
+                channel: FlutterEventChannel(
+                    name: "flutter_to_airplay/avplayer_events/\(viewIdentifier)",
+                    binaryMessenger: binaryMessenger))
+        }
     }
 
     func view() -> UIView {
@@ -72,6 +84,7 @@ class FlutterAVPlayer: NSObject, FlutterPlatformView {
     }
 
     deinit {
+        playbackEvents?.stop()
         _flutterAVPlayerViewController.willMove(toParent: nil)
         _flutterAVPlayerViewController.removeFromParent()
     }

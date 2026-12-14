@@ -1,3 +1,7 @@
+## 2.2.0
+
+- feat: `FlutterAVPlayerView.onPlaybackEvent` reports the native player's playback events over a per-view event channel: first frame (`isReadyForDisplay`), buffering start and end (`timeControlStatus` waiting `.toMinimizeStalls`), completion (`AVPlayerItemDidPlayToEndTime`, not sent with `autoLoop`), errors by type only (`item_failed`, `player_failed`, `failed_to_play_to_end`) and the presentation size. Without the callback nothing is observed. Observers are removed when the view goes away.
+
 ## 2.1.0
 
 _Breaking Changes_:
